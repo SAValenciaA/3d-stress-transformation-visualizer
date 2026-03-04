@@ -47,10 +47,10 @@ def draw_arrows(R = lambda T: T @ np.eye(3)):
 
     for ax_i in [ax, ax_xy, ax_xz, ax_yz]:
         for (x, y, z), (dx, dy, dz) in zip(arrows_pos, rotated_stress):
-            ax_i.quiver(x, y, z, dx,dy,dz)
-            ax_i.quiver(x, y, z, dx,0,0)
-            ax_i.quiver(x, y, z, 0,dy,0)
-            ax_i.quiver(x, y, z, 0,0,dz)
+            ax_i.quiver(x, y, z, dx,dy,dz, color='red')
+            ax_i.quiver(x, y, z, dx,0,0, color='blue')
+            ax_i.quiver(x, y, z, 0,dy,0, color='blue')
+            ax_i.quiver(x, y, z, 0,0,dz, color='blue')
 
 def draw_cube():
     # define cube vertices
@@ -71,7 +71,7 @@ def draw_cube():
 
     for ax_i in [ax, ax_xy, ax_xz, ax_yz]:
         for edge in edges:
-            ax_i.plot3D(vertices[edge, 0], vertices[edge, 1], vertices[edge, 2], 'blue')
+            ax_i.plot3D(vertices[edge, 0], vertices[edge, 1], vertices[edge, 2], 'black')
 
 def principal_stresses_finder(event):
 
@@ -98,6 +98,11 @@ def principal_stresses_finder(event):
     slider_z.set_val(alpha)
     slider_y.set_val(beta)
     slider_x.set_val(gamma)
+
+def reset(event):
+    slider_z.set_val(0)
+    slider_y.set_val(0)
+    slider_x.set_val(0)
 
 # Stress tensor rotation function
 def rotate(var):
@@ -147,8 +152,8 @@ if __name__ == "__main__":
     
     # ---- GRID LAYOUT ----
     gs = gridspec.GridSpec(
-        6, 3,
-        height_ratios=[5, 6, 0.3, 0.3, 0.3, 1],
+        7, 3,
+        height_ratios=[5, 6, 0.3, 0.3, 0.3, 1, 1],
         hspace=0.4,
         wspace=0.1
     )
@@ -180,18 +185,23 @@ if __name__ == "__main__":
     ax_y = fig.add_subplot(gs[3, :])
     ax_z = fig.add_subplot(gs[4, :])
 
-    slider_x = Slider(ax_x, 'Rotate X', 0, 360, valinit=0)
-    slider_y = Slider(ax_y, 'Rotate Y', 0, 360, valinit=0)
-    slider_z = Slider(ax_z, 'Rotate Z', 0, 360, valinit=0)
+    slider_x = Slider(ax_x, 'Rotate X', -180, 180, valinit=0)
+    slider_y = Slider(ax_y, 'Rotate Y', -180, 180, valinit=0)
+    slider_z = Slider(ax_z, 'Rotate Z', -180, 180, valinit=0)
 
     slider_x.on_changed(update)
     slider_y.on_changed(update)
     slider_z.on_changed(update)
 
-    # BUTTOM
-    ax_button = fig.add_subplot(gs[5, :])
-    button = Button(ax_button, "Principal Stresses")
-    button.on_clicked(principal_stresses_finder)
+    # Principal Stresses Button
+    ax_button_principal = fig.add_subplot(gs[5, :])
+    button_principal = Button(ax_button_principal, "Principal Stresses")
+    button_principal.on_clicked(principal_stresses_finder)
+
+    # Reset Button
+    ax_button_reset = fig.add_subplot(gs[6, :])
+    button_reset = Button(ax_button_reset, "Reset")
+    button_reset.on_clicked(reset)
 
 
     # ---- PINNED VIEWS ----
