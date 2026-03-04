@@ -12,7 +12,7 @@ from scipy.spatial.transform import Rotation as Rot
 sigma_x = 1
 sigma_y = 1.2
 sigma_z = 1.7
-tau_xy = 0.6
+tau_xy = -0.6
 tau_yz = 0.4
 tau_xz = 0.8
 
@@ -35,9 +35,9 @@ def init_axes():
         ax_i.set_axis_off()
         ax_i.grid(False)
 
-    ax_yz.set_title("Front View (YZ)", y=-0.15, fontname="DejaVu Sans Mono", fontsize=11)
-    ax_xy.set_title("Top View (XY)", y=-0.15, fontname="DejaVu Sans Mono", fontsize=11)
-    ax_xz.set_title("Side View (XZ)", y=-0.15, fontname="DejaVu Sans Mono", fontsize=11)
+    ax_yz.set_title("Front View (YZ)", y=-0.10, fontname="DejaVu Sans Mono", fontsize=11)
+    ax_xy.set_title("Top View (XY)", y=-0.10, fontname="DejaVu Sans Mono", fontsize=11)
+    ax_xz.set_title("Side View (XZ)", y=-0.10, fontname="DejaVu Sans Mono", fontsize=11)
 
 # Drawing stress tensor's vectors in function of
 # the rotated coordiantes
@@ -148,21 +148,21 @@ def update(val):
 if __name__ == "__main__":
 
     fig = plt.figure(figsize=(12, 10))
-    fig.canvas.manager.set_window_title("floating")
+    # fig.canvas.manager.set_window_title("floating")
     
     # ---- GRID LAYOUT ----
     gs = gridspec.GridSpec(
-        7, 3,
-        height_ratios=[5, 6, 0.3, 0.3, 0.3, 1, 1],
+        9, 5,
+        height_ratios=[5, 5, 5, 5, 0.5, 0.5, 0.5, 1, 1],
         hspace=0.4,
         wspace=0.1
     )
 
 
     # ---- TOP MINI 3D VIEWS ----
-    ax_yz = fig.add_subplot(gs[0, 0], projection='3d')
-    ax_xy = fig.add_subplot(gs[0, 1], projection='3d')
-    ax_xz = fig.add_subplot(gs[0, 2], projection='3d')
+    ax_xy = fig.add_subplot(gs[0:2, 0:2], projection='3d')
+    ax_yz = fig.add_subplot(gs[2:4, 0:2], projection='3d')
+    ax_xz = fig.add_subplot(gs[2:4, 2:], projection='3d')
 
     for mini_ax in [ax_xy, ax_xz, ax_yz]:
         mini_ax.set_box_aspect([1,1,1])   # make cube proportional
@@ -177,13 +177,13 @@ if __name__ == "__main__":
         mini_ax.set_proj_type('ortho')
 
     # ---- MAIN BIG 3D PLOT ----
-    ax = fig.add_subplot(gs[1, :], projection='3d')
+    ax = fig.add_subplot(gs[0:2, 2:], projection='3d')
     ax.set_proj_type('ortho')
 
     # ---- SLIDERS (own rows) ----
-    ax_x = fig.add_subplot(gs[2, :])
-    ax_y = fig.add_subplot(gs[3, :])
-    ax_z = fig.add_subplot(gs[4, :])
+    ax_x = fig.add_subplot(gs[4, :])
+    ax_y = fig.add_subplot(gs[5, :])
+    ax_z = fig.add_subplot(gs[6, :])
 
     slider_x = Slider(ax_x, 'Rotate X', -180, 180, valinit=0)
     slider_y = Slider(ax_y, 'Rotate Y', -180, 180, valinit=0)
@@ -194,12 +194,12 @@ if __name__ == "__main__":
     slider_z.on_changed(update)
 
     # Principal Stresses Button
-    ax_button_principal = fig.add_subplot(gs[5, :])
+    ax_button_principal = fig.add_subplot(gs[7, :])
     button_principal = Button(ax_button_principal, "Principal Stresses")
     button_principal.on_clicked(principal_stresses_finder)
 
     # Reset Button
-    ax_button_reset = fig.add_subplot(gs[6, :])
+    ax_button_reset = fig.add_subplot(gs[8, :])
     button_reset = Button(ax_button_reset, "Reset")
     button_reset.on_clicked(reset)
 
