@@ -127,9 +127,8 @@ def rotate(var):
     rotz = np.array([[cz, -sz, 0],
                      [sz,  cz, 0],
                      [ 0,   0, 1]])
-
-    R = lambda T: rotx @ roty @ rotz @ T @ rotz.T @ roty.T @ rotx.T
-
+    
+    R = lambda T: rotz @ roty @ rotx @ T @ rotx.T @ roty.T @ rotz.T
     init_axes()
     draw_cube()
     draw_arrows(R)
